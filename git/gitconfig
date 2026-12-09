@@ -1,0 +1,6 @@
+[user]
+	name = Martin Brehme
+	email = brehmemartin@googlemail.com
+
+[init]
+	defaultBranch = main

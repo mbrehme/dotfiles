@@ -1,0 +1,14 @@
+{
+  "colorScheme": "tokyo night",
+  "model": "Gemini 4 Hydrogen (Medium)",
+  "permissions": {
+    "allow": [
+      "read_url(raw.githubusercontent.com)",
+      "command(ls)",
+      "command(agy)",
+      "command(echo)",
+      "read_url(antigravity.google)",
+      "read_url(api.github.com)"
+    ]
+  }
+}
