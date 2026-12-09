@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_URL="${DOTFILES_REPO_URL:-https://github.com/mbrehme/dotfiles.git}"
+DEFAULT_TARGET_DIR="${DOTFILES_TARGET_DIR:-$HOME/dotfiles}"
+
+SCRIPT_SOURCE="${BASH_SOURCE[0]:-}"
+if [ -n "$SCRIPT_SOURCE" ] && [ -f "$SCRIPT_SOURCE" ]; then
+  DOTFILES_DIR="$(cd "$(dirname "$SCRIPT_SOURCE")" && pwd)"
+else
+  DOTFILES_DIR=""
+fi
 
 info() {
   printf '[dotfiles] %s\n' "$*"
@@ -39,6 +47,34 @@ install_packages() {
   else
     return 1
   fi
+}
+
+bootstrap_if_needed() {
+  if [ -n "$DOTFILES_DIR" ] && [ -f "$DOTFILES_DIR/shell/.zshrc" ]; then
+    return 0
+  fi
+
+  info "Bootstrap-Modus erkannt — klone Dotfiles nach $DEFAULT_TARGET_DIR"
+
+  if ! command -v git >/dev/null 2>&1; then
+    info "Installiere fehlendes Paket: git"
+    if ! install_packages git; then
+      warn "git fehlt und konnte nicht installiert werden. Abbruch."
+      exit 1
+    fi
+  fi
+
+  if [ -d "$DEFAULT_TARGET_DIR/.git" ]; then
+    info "Aktualisiere bestehendes Repo in $DEFAULT_TARGET_DIR..."
+    git -C "$DEFAULT_TARGET_DIR" pull --ff-only || warn "git pull fehlgeschlagen — fahre mit lokalem Stand fort."
+  elif [ ! -e "$DEFAULT_TARGET_DIR" ]; then
+    git clone "$REPO_URL" "$DEFAULT_TARGET_DIR"
+  else
+    warn "$DEFAULT_TARGET_DIR existiert bereits und ist kein Git-Repository. Abbruch."
+    exit 1
+  fi
+
+  exec bash "$DEFAULT_TARGET_DIR/install.sh" "$@"
 }
 
 ensure_zsh() {
@@ -164,6 +200,7 @@ configure_git() {
 }
 
 main() {
+  bootstrap_if_needed "$@"
   info "Starte Setup aus $DOTFILES_DIR"
   ensure_zsh
   ensure_oh_my_zsh

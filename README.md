@@ -9,7 +9,21 @@ Persönliche Dotfiles zur Individualisierung von Devcontainern (VS Code Dev Cont
 - `antigravity/settings.json` – Konfiguration für die Antigravity CLI (`agy`).
 - `install.sh` – Idempotentes Setup-Skript: installiert bei Bedarf `zsh`, `oh-my-zsh` und `agy`, verlinkt `~/.zshrc`, kopiert `settings.json` (falls noch nicht vorhanden) und bindet `git/gitconfig` ein.
 
-## Nutzung mit VS Code Dev Containers
+## Schnellstart in jeder Sandbox / jedem Devcontainer
+
+Einzeiler ohne vorheriges Setup (klont das Repo automatisch nach `~/dotfiles` und führt `install.sh` aus — installiert bei Bedarf auch `git`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mbrehme/dotfiles/main/install.sh | bash
+```
+
+Alternativ direkt über `git`:
+
+```bash
+(git clone https://github.com/mbrehme/dotfiles.git ~/dotfiles || git -C ~/dotfiles pull) && ~/dotfiles/install.sh
+```
+
+## Automatische Nutzung mit VS Code Dev Containers
 
 In den VS Code User Settings (`settings.json`) eintragen:
 
@@ -19,10 +33,4 @@ In den VS Code User Settings (`settings.json`) eintragen:
   "dotfiles.targetPath": "~/dotfiles",
   "dotfiles.installCommand": "install.sh"
 }
-```
-
-Alternativ manuell im Container ausführen:
-
-```bash
-./install.sh
 ```
